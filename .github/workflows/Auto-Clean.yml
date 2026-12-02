@@ -4,9 +4,11 @@
 name: Auto-Clean
 
 on:
-  #自动清理：每天早上5点
-  schedule:
-    - cron: 19 19 * * *
+  #定制：关闭每日定时清理。
+  #其它 workflow 通过 workflow_run 监听本 workflow，关掉它就不会每天自动编译十几个平台。
+  #需要清理旧 Release 时，手动运行本 workflow 即可。
+  #schedule:
+  #  - cron: 13 13 * * *
   #手动清理
   workflow_dispatch:
 
