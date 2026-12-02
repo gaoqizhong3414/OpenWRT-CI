@@ -1,0 +1,90 @@
+# ==================================================================
+# 兆能 M2 定制私有配置
+# 由 Scripts/Settings.sh 在 GENERAL.txt 之后追加，后写的覆盖先写的。
+# 编译前可用 workflow 的 TEST=true 只导出 .config 校验本文件内容。
+# ==================================================================
+
+# ---------- 第一节：需求插件（必需） ----------
+# ZeroTier：源码 feeds 自带
+CONFIG_PACKAGE_zerotier=y
+CONFIG_PACKAGE_luci-app-zerotier=y
+# Lucky：由 Scripts/Packages.sh 从 gdy666/luci-app-lucky 引入
+CONFIG_PACKAGE_lucky=y
+CONFIG_PACKAGE_luci-app-lucky=y
+# Lucky 的 LuCI 依赖锁定（rpcd-mod-file 由源码 package/system/rpcd 生成）
+CONFIG_PACKAGE_rpcd-mod-file=y
+CONFIG_PACKAGE_luci-lua-runtime=y
+CONFIG_PACKAGE_luci-compat=y
+# 仓库已带的两个插件，再显式锁一次（GENERAL.txt 里已是 =y）
+CONFIG_PACKAGE_luci-app-homeproxy=y
+CONFIG_PACKAGE_sing-box=y
+CONFIG_PACKAGE_luci-app-upnp=y
+CONFIG_PACKAGE_miniupnpd=y
+
+# ---------- 第二节：默认主题与拨号（必需） ----------
+# 默认主题由 .github/workflows/QCA-ALL.yml 的 WRT_THEME=argon 决定，
+# 这里补上主题包本身，并挡掉 bootstrap / vantage
+CONFIG_PACKAGE_luci-theme-argon=y
+CONFIG_PACKAGE_luci-app-argon-config=y
+CONFIG_PACKAGE_luci-theme-bootstrap=n
+CONFIG_PACKAGE_luci-theme-vantage=n
+# 主路由 PPPoE 拨号（源码默认已含，显式锁定）
+CONFIG_PACKAGE_ppp=y
+CONFIG_PACKAGE_ppp-mod-pppoe=y
+CONFIG_PACKAGE_luci-proto-ppp=y
+
+# ---------- 第三节：精简（可选，无 USB / 无存储 / 不用 WiFi） ----------
+# 如果正式编译出现依赖冲突，把这一整节删掉即可，功能不受影响。
+# 应用层：磁盘/存储/网络附加工具一律不要
+CONFIG_PACKAGE_luci-app-autoreboot=n
+CONFIG_PACKAGE_luci-app-gecoosac=n
+CONFIG_PACKAGE_luci-app-diskmanager=n
+CONFIG_PACKAGE_luci-app-natmapt=n
+CONFIG_PACKAGE_luci-app-samba4=n
+CONFIG_PACKAGE_luci-app-wolultra=n
+CONFIG_PACKAGE_automount=n
+CONFIG_PACKAGE_blkid=n
+CONFIG_PACKAGE_cfdisk=n
+CONFIG_PACKAGE_cgdisk=n
+CONFIG_PACKAGE_exfat-fsck=n
+CONFIG_PACKAGE_exfat-mkfs=n
+CONFIG_PACKAGE_fdisk=n
+CONFIG_PACKAGE_gdisk=n
+CONFIG_PACKAGE_libimobiledevice=n
+CONFIG_PACKAGE_libnvme=n
+CONFIG_PACKAGE_lsblk=n
+CONFIG_PACKAGE_mmc-utils=n
+CONFIG_PACKAGE_nvme-cli=n
+CONFIG_PACKAGE_sfdisk=n
+CONFIG_PACKAGE_sgdisk=n
+CONFIG_PACKAGE_smartmontools=n
+CONFIG_PACKAGE_smartmontools-drivedb=n
+CONFIG_PACKAGE_usb-modeswitch=n
+CONFIG_PACKAGE_usbmuxd=n
+CONFIG_PACKAGE_usbutils=n
+# 内核层：USB / 存储 / 声卡 / NVMe 全部关掉。
+# GENERAL.txt 里其余 kmod-usb-net-* 子包 depends on kmod-usb-net，会自动被 defconfig 关掉。
+CONFIG_PACKAGE_kmod-usb-core=n
+CONFIG_PACKAGE_kmod-usb3=n
+CONFIG_PACKAGE_kmod-usb-dwc3=n
+CONFIG_PACKAGE_kmod-usb-ehci=n
+CONFIG_PACKAGE_kmod-usb-ohci=n
+CONFIG_PACKAGE_kmod-usb-uhci=n
+CONFIG_PACKAGE_kmod-usb-audio=n
+CONFIG_PACKAGE_kmod-usb-net=n
+CONFIG_PACKAGE_kmod-usb-storage=n
+CONFIG_PACKAGE_kmod-usb-storage-extras=n
+CONFIG_PACKAGE_kmod-usb-storage-uas=n
+CONFIG_PACKAGE_kmod-ata-core=n
+CONFIG_PACKAGE_kmod-ata-ahci=n
+CONFIG_PACKAGE_kmod-nvme=n
+CONFIG_PACKAGE_kmod-fs-btrfs=n
+CONFIG_PACKAGE_kmod-fs-ksmbd=n
+CONFIG_PACKAGE_kmod-fuse=n
+CONFIG_PACKAGE_kmod-sound-core=n
+# 下面 2 个是 qualcommax 的 target 默认 USB 驱动，一并关掉。
+# 无线相关的 wpad-openssl / kmod-nss-wifi-drv 会随 ath11k=n 一同失效，
+# 这里不动它们，避免牵连 LuCI 的依赖链。
+# 若编译报依赖错误，优先删掉这 2 行。
+CONFIG_PACKAGE_kmod-usb-dwc3-qcom=n
+CONFIG_PACKAGE_kmod-usb-serial-qualcomm=n
