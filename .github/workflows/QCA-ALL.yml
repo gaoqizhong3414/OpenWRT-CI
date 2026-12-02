@@ -1,16 +1,12 @@
 # SPDX-License-Identifier: MIT
 # Copyright (C) 2026 VIKINGYFY
 
-#CI项目
+#CI项目（兆能 M2 定制：只编译 IPQ60XX-WIFI-NO，Argon 默认主题）
 name: QCA-ALL
 
 #CI计划
 on:
-  #自动编译：当Auto-Clean运行完成后
-  workflow_run:
-    workflows: ["Auto-Clean"]
-    types:
-      - completed
+  #定制：去掉 workflow_run 联动，避免 Auto-Clean 触发其它平台编译
   #手动编译
   workflow_dispatch:
     inputs:
@@ -35,7 +31,7 @@ jobs:
       fail-fast: false
       #max-parallel: 3
       matrix:
-        CONFIG: [IPQ60XX-WIFI-YES, IPQ60XX-WIFI-NO, IPQ807X-WIFI-YES, IPQ807X-WIFI-NO]
+        CONFIG: [IPQ60XX-WIFI-NO]
         SOURCE: [VIKINGYFY/immortalwrt]
         BRANCH: [owrt]
 
@@ -44,16 +40,16 @@ jobs:
     with:
       #编译配置
       WRT_CONFIG: ${{matrix.CONFIG}}
-      #默认主题
+      #默认主题（定制：Argon）
       WRT_THEME: argon
       #默认主机名
-      WRT_NAME: Home
-      #默认WIFI名称
-      WRT_SSID: Home
+      WRT_NAME: M2
+      #默认WIFI名称（WIFI-NO 固件无实际作用）
+      WRT_SSID: OWRT
       #默认WIFI密码
       WRT_WORD: 12345678
-      #默认地址
-      WRT_IP: 192.168.1.1
+      #默认地址（主路由拨号，避开光猫 192.168.1.1）
+      WRT_IP: 192.168.10.1
       #默认密码，仅作提示，修改无用
       WRT_PW: 无
       #源码链接
