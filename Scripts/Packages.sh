@@ -89,7 +89,6 @@ UPDATE_PACKAGE "mt5700" "LianXia233/luci-app-mt5700" "main"
 UPDATE_PACKAGE "mt5700m" "LianXia233/luci-app-mt5700m" "main"
 UPDATE_PACKAGE "netmonitor" "LianXia233/luci-app-netmonitor" "main"
 UPDATE_PACKAGE "qmodem-generic" "LianXia233/luci-app-qmodem-generic" "main"
-UPDATE_PACKAGE "lucky" "gdy666/luci-app-lucky" "main"
 
 #更新软件包版本
 UPDATE_VERSION() {
@@ -134,6 +133,16 @@ UPDATE_VERSION() {
 
 #UPDATE_VERSION "软件包名" "测试版，true，可选，默认为否"
 #UPDATE_VERSION "sing-box"
+
+#兆能 M2 定制：Lucky（gdy666/luci-app-lucky）
+#注意：不能用 UPDATE_PACKAGE 的 "pkg" 模式——仓库名与包目录同名，复制会嵌套后被删掉；
+#且 OpenWrt 只扫描 package/<名字>/Makefile 两层，必须把两个包目录平铺到 ./package/ 下。
+rm -rf ./package/lucky ./package/luci-app-lucky ./package/lucky-src
+git clone --depth=1 --single-branch --branch main \
+	https://github.com/gdy666/luci-app-lucky.git ./package/lucky-src
+mv -f ./package/lucky-src/lucky ./package/lucky
+mv -f ./package/lucky-src/luci-app-lucky ./package/luci-app-lucky
+rm -rf ./package/lucky-src
 
 #引入私有扩展脚本
 if [ -f "$GITHUB_WORKSPACE/Scripts/PRIVATE.sh" ]; then
